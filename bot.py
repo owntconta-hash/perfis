@@ -15,7 +15,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageOps, UnidentifiedImageError
 
 from cores import GALLERY_COLOURS, THEMES
 from galeria import GALLERY_LAYOUTS, gallery
-from imagens import ICON_DIR
+from imagens import ICON_DIR, IMAGE_LIMIT, ImageDownloadError, download_image
 from perfil import avatar_with_ring
 
 load_dotenv()
@@ -24,7 +24,6 @@ log = logging.getLogger("perfis")
 GUILD_ID = int(os.environ.get("DISCORD_GUILD_ID", "0"))
 GUILD = discord.Object(id=GUILD_ID)
 MENTIONS = discord.AllowedMentions.none()
-IMAGE_LIMIT = 8 * 1024 * 1024
 PROFILE_LIKE = "❤️"
 ACTION_ICONS = {}
 Image.MAX_IMAGE_PIXELS = 20_000_000
@@ -400,7 +399,7 @@ async def update_panel(guild, channel, row):
     following = one("SELECT COUNT(*) FROM follows WHERE guild=? AND follower=?", guild.id, row["member"])[0]
     bio = discord.utils.escape_mentions(row["bio"])
     lines = [styled(row["full_name"], row["style"]),
-             f"**{published}** publicações · **{followers}** seguidores · **{following}** seguindo"]
+             f"**{followers}** seguidores · **{published}** posts · **{following}** seguindo"]
     if bio:
         lines.append(bio)
     if row["link"]:
@@ -535,30 +534,44 @@ async def provision_profile(guild, member, row):
 
 
 @group.command(name="cadastrar", description="Cria seu perfil e atribui o cargo de registrado")
+@app_commands.describe(
+    usuario="Nome exclusivo que também dará nome ao seu canal",
+    foto="Cole ou arraste a imagem para este campo como anexo",
+    foto_url="Link direto HTTPS da foto, como alternativa ao anexo",
+    nome_completo="Nome exibido no perfil. Se omitido, será usado o nome de usuário",
+)
 async def register(
     interaction: discord.Interaction,
     usuario: app_commands.Range[str, 3, 25] | None = None,
     nome_completo: app_commands.Range[str, 1, 80] | None = None,
     foto: discord.Attachment | None = None,
     bio: app_commands.Range[str, 1, 200] | None = None,
+    foto_url: app_commands.Range[str, 1, 2000] | None = None,
 ):
     async with operation(interaction):
         guild, member = interaction.guild, interaction.user
         settings(guild)
         existing = profile(guild.id, member.id)
         if existing is None:
-            if not usuario or not nome_completo or not foto:
-                raise UserError("Para criar seu perfil, informe usuario, nome_completo e foto.")
+            if not usuario or (foto is None and foto_url is None):
+                raise UserError("Informe seu usuario e adicione a imagem em foto ou foto_url.")
+            if foto is not None and foto_url is not None:
+                raise UserError("Escolha uma forma de enviar a foto: anexo ou URL.")
             handle = clean_handle(usuario)
             if one("SELECT 1 FROM profiles WHERE guild=? AND handle=?", guild.id, handle):
                 raise UserError("Esse @ já está em uso.")
-            avatar = await read_image(foto, "avatar")
+            if foto is not None:
+                avatar = await read_image(foto, "avatar")
+            else:
+                try:
+                    image = await download_image(foto_url)
+                except ImageDownloadError as exc:
+                    raise UserError(str(exc)) from exc
+                avatar = await asyncio.to_thread(render_image, image, "avatar")
             save("INSERT INTO profiles(guild,member,handle,full_name,bio,style,avatar) VALUES(?,?,?,?,?,?,?)",
-                 guild.id, member.id, handle, nome_completo, bio or "", "normal", avatar)
+                 guild.id, member.id, handle, nome_completo or handle, bio or "", "normal", avatar)
             existing = profile(guild.id, member.id)
-        elif await channel_from(guild, existing["channel"]) is not None and (
-            existing["panel"] or existing["channel"] != interaction.channel_id
-        ):
+        elif existing["panel"] and await channel_from(guild, existing["channel"]) is not None:
             raise UserError("Você já tem perfil. Use /perfis editar para fazer alterações.")
         channel = await provision_profile(guild, member, existing)
         await respond(interaction, f"Seu perfil está em {channel.mention}.")

@@ -7,13 +7,15 @@ Rede social para RPG de vida real. Cada conta do Discord pode ter um perfil por 
 | Comando | O que faz |
 | --- | --- |
 | `/perfis configurar` | Cria o cargo **PERFIS · Registrados** e as categorias de perfis e mensagens. Só a administração pode executar. |
-| `/perfis cadastrar` | Cadastra @ exclusivo, nome completo, foto e bio opcional. Atribui o cargo e abre o canal do perfil. |
+| `/perfis cadastrar` | Cria o canal com o nome informado em `usuario`. Use `foto` para anexar a imagem ou `foto_url` para colar um link direto HTTPS. Nome completo e bio são opcionais. |
 | `/perfis editar` | Edita @, nome, bio, avatar, capa, estilo do nome, link, tema claro ou escuro e moldura circular. `tirar_capa` e `limpar_bio` removem esses elementos. |
 | `/perfis publicar` | Publica uma imagem com legenda opcional. |
 | `/perfis destaque` | Usa o link ou ID de uma publicação sua para adicionar, renomear ou remover o destaque. Para criar um destaque independente, envie `titulo` e uma foto em `capa`, deixando `publicacao` em branco. Os quatro mais recentes ficam no botão ⭐ **Destaques**. |
 | `/perfis mensagem` | Abre ou reabre um canal direto com o @ indicado. O botão 💬 **Mensagem** abre o mesmo canal. |
 | `/perfis verificar` | Concede ou remove o selo azul. Só a administração pode executar. |
 | `/perfis notificacoes` | Mostra as últimas 12 reações diferentes recebidas, mesmo se a DM do Discord estiver fechada. |
+
+O perfil novo tem 0 seguidores, 0 posts e 0 seguindo. Para usar uma imagem copiada, cole-a no campo de anexo `foto` ao preencher o comando, ou salve a imagem e envie o arquivo pelo mesmo campo. São aceitos PNG, JPEG e WebP de até 8 MB e 20 megapixels. Os links devem apontar diretamente para a imagem em um domínio público com HTTPS.
 
 Os botões do painel continuam funcionando depois de reiniciar o bot. A foto é recortada pelo centro e recebe transparência circular. O estilo do nome usa caracteres Unicode para as letras latinas básicas. A fonte da interface do Discord segue a configuração do aplicativo.
 
