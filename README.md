@@ -86,3 +86,12 @@ O bot registra automaticamente seis emojis de aplicação a partir dos PNGs tran
 - **Comentar** abre um formulário e publica o comentário como resposta à foto.
 - **Salvar** guarda ou remove o post da lista privada que aparece em `/perfis salvos`.
 - Para aplicar os botões às publicações anteriores, selecione um tema em `/perfis editar` dentro do próprio canal. Selecionar o tema atual também funciona.
+
+## Arquivos de personalização
+
+- `cores.py` reúne as paletas dos temas, as cores da galeria, as molduras e a cor do selo desenhado pelo código.
+- `perfil.py` monta o avatar com moldura e selo.
+- `galeria.py` monta a página de fotos e define a posição dos destaques e das publicações.
+- `imagens.py` centraliza os caminhos dos ícones e do selo. Se houver um `selo-verificado.webp` ao lado de `bot.py`, ele é usado no perfil verificado. Sem esse arquivo, o código desenha um selo azul.
+
+As fotos dos membros entram via `/perfis publicar`. O avatar e a capa podem ser enviados via `/perfis editar`.

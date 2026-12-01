@@ -3,7 +3,6 @@ from contextlib import asynccontextmanager
 from io import BytesIO
 import logging
 import os
-from pathlib import Path
 from urllib.parse import urlsplit
 import re
 import sqlite3
@@ -14,7 +13,10 @@ from discord import app_commands
 from dotenv import load_dotenv
 from PIL import Image, ImageChops, ImageDraw, ImageOps, UnidentifiedImageError
 
-from panel import GALLERY_COLOURS, GALLERY_LAYOUTS, THEMES, avatar_with_ring, gallery
+from cores import GALLERY_COLOURS, THEMES
+from galeria import GALLERY_LAYOUTS, gallery
+from imagens import ICON_DIR
+from perfil import avatar_with_ring
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
@@ -24,7 +26,6 @@ GUILD = discord.Object(id=GUILD_ID)
 MENTIONS = discord.AllowedMentions.none()
 IMAGE_LIMIT = 8 * 1024 * 1024
 PROFILE_LIKE = "❤️"
-ICON_DIR = Path(__file__).with_name("icones")
 ACTION_ICONS = {}
 Image.MAX_IMAGE_PIXELS = 20_000_000
 
