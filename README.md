@@ -74,7 +74,7 @@ O tema altera as cores do mosaico e o destaque do cartão. O fundo das mensagens
 No seu canal, abra `/perfis editar` e selecione:
 
 - `fonte` — Padrão, Negrito, Itálico forte, Sem serifa ou Monoespaçada. O estilo se aplica ao nome completo.
-- `cor_galeria` — Preto, Branco, Vermelho, Amarelo, Azul, Verde, Rosa, Roxo, Laranja, Lilás, Verde-menta, Amarelo-claro, Azul-escuro ou Azul-claro. A cor preenche apenas as molduras da galeria, aparecendo também na borda das fotos. `restaurar_cor_galeria` volta ao acabamento padrão do tema.
+- `cor_galeria` — Preto, Branco, Vermelho, Amarelo, Azul, Verde, Rosa, Roxo, Laranja, Lilás, Verde-menta, Amarelo-claro, Azul-escuro ou Azul-claro. A mesma cor aparece na barra lateral da capa e do painel, nos contornos dos destaques e nas molduras das fotos. `restaurar_cor_galeria` volta ao acabamento padrão do tema.
 - `layout_galeria` — Mosaico da referência, Capa horizontal, Retrato em destaque, Duas grandes e três pequenas ou Faixa horizontal inferior. Cada layout usa as cinco publicações mais recentes em ordem cronológica inversa.
 
 ## Registro da aplicação

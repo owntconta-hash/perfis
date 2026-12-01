@@ -2,7 +2,7 @@ from io import BytesIO
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from cores import GALLERY_COLOURS, THEMES
+from cores import GALLERY_COLOURS, THEMES, profile_accent
 from imagens import png
 
 
@@ -31,7 +31,8 @@ GALLERY_LAYOUTS = {
 
 
 def gallery(highlights, posts, theme, layout="referencia", colour=None):
-    background, placeholder, ink, accent = THEMES[theme]
+    background, placeholder, ink, _ = THEMES[theme]
+    accent = profile_accent(theme, colour)
     canvas = Image.new("RGB", (1000, 694), background)
     draw = ImageDraw.Draw(canvas)
     label = ImageFont.load_default(size=22)
@@ -70,7 +71,7 @@ def gallery(highlights, posts, theme, layout="referencia", colour=None):
         draw.text((x + 54, 179), short, font=label, fill=ink, anchor="mt")
 
     draw.text((26, 218), "Publicações", font=heading, fill=ink)
-    frame_fill = GALLERY_COLOURS[colour][1] if colour else None
+    frame_fill = accent if colour in GALLERY_COLOURS else None
     for index, box in enumerate(GALLERY_LAYOUTS[layout][1]):
         tile(box, posts[index] if index < len(posts) else None, 20, fill=frame_fill)
     return png(canvas)

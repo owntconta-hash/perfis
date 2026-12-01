@@ -13,7 +13,7 @@ from discord import app_commands
 from dotenv import load_dotenv
 from PIL import Image, ImageChops, ImageDraw, ImageOps, UnidentifiedImageError
 
-from cores import GALLERY_COLOURS, THEMES
+from cores import GALLERY_COLOURS, profile_accent
 from galeria import GALLERY_LAYOUTS, gallery
 from imagens import ICON_DIR, IMAGE_LIMIT, ImageDownloadError, download_image
 from perfil import avatar_with_ring
@@ -421,7 +421,7 @@ async def update_panel(guild, channel, row):
     lines.append("Reaja com ❤️ a este painel para seguir.")
     if row["verified"]:
         lines.insert(0, "Perfil verificado")
-    accent = int(THEMES[row["theme"]][3][1:], 16)
+    accent = int(profile_accent(row["theme"], row["gallery_colour"])[1:], 16)
     embed = discord.Embed(title=f'@{escape(row["handle"])}', description="\n\n".join(lines),
                           colour=accent)
     embed.set_thumbnail(url="attachment://avatar.png")

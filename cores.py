@@ -26,3 +26,8 @@ FRAMES = {
 }
 
 VERIFICATION_BLUE = "#0087E8"
+
+
+def profile_accent(theme, colour):
+    selected = GALLERY_COLOURS.get(colour)
+    return selected[1] if selected else THEMES[theme][3]
