@@ -175,6 +175,20 @@ async def read_image(attachment, kind):
     return await asyncio.to_thread(render_image, await attachment.read(), kind)
 
 
+async def read_image_source(attachment, url, kind):
+    if attachment is not None and url is not None:
+        raise UserError("Escolha uma forma de enviar a imagem: anexo ou URL.")
+    if attachment is not None:
+        return await read_image(attachment, kind)
+    if url is None:
+        raise UserError("Envie uma imagem como anexo ou informe o link direto.")
+    try:
+        data = await download_image(url)
+    except ImageDownloadError as exc:
+        raise UserError(str(exc)) from exc
+    return await asyncio.to_thread(render_image, data, kind)
+
+
 async def respond(interaction, message):
     if interaction.response.is_done():
         await interaction.followup.send(message, ephemeral=True, allowed_mentions=MENTIONS)
@@ -416,12 +430,13 @@ async def update_panel(guild, channel, row):
                                    row["gallery_layout"], row["gallery_colour"])
     files = [discord.File(BytesIO(ring), filename="avatar.png"),
              discord.File(BytesIO(grid), filename="galeria.png")]
+    embed.set_image(url="attachment://galeria.png")
     embeds = [embed]
     if row["cover"]:
-        embed.set_image(url="attachment://capa.jpg")
         files.append(discord.File(BytesIO(row["cover"]), filename="capa.jpg"))
-        embeds.append(discord.Embed(colour=accent))
-    embeds[-1].set_image(url="attachment://galeria.png")
+        banner = discord.Embed(colour=accent)
+        banner.set_image(url="attachment://capa.jpg")
+        embeds.insert(0, banner)
     if row["panel"]:
         try:
             message = await channel.fetch_message(row["panel"])
@@ -555,19 +570,10 @@ async def register(
         if existing is None:
             if not usuario or (foto is None and foto_url is None):
                 raise UserError("Informe seu usuario e adicione a imagem em foto ou foto_url.")
-            if foto is not None and foto_url is not None:
-                raise UserError("Escolha uma forma de enviar a foto: anexo ou URL.")
             handle = clean_handle(usuario)
             if one("SELECT 1 FROM profiles WHERE guild=? AND handle=?", guild.id, handle):
                 raise UserError("Esse @ já está em uso.")
-            if foto is not None:
-                avatar = await read_image(foto, "avatar")
-            else:
-                try:
-                    image = await download_image(foto_url)
-                except ImageDownloadError as exc:
-                    raise UserError(str(exc)) from exc
-                avatar = await asyncio.to_thread(render_image, image, "avatar")
+            avatar = await read_image_source(foto, foto_url, "avatar")
             save("INSERT INTO profiles(guild,member,handle,full_name,bio,style,avatar) VALUES(?,?,?,?,?,?,?)",
                  guild.id, member.id, handle, nome_completo or handle, bio or "", "normal", avatar)
             existing = profile(guild.id, member.id)
@@ -648,6 +654,25 @@ async def edit_profile(
         if tema:
             await refresh_publication_icons(guild.id, channel)
         await respond(interaction, f"Perfil atualizado em {channel.mention}.")
+
+
+@tree.command(name="capa", description="Adiciona ou troca a capa do seu perfil", guild=GUILD)
+@app_commands.describe(
+    imagem="Cole ou envie uma imagem como anexo",
+    url="Cole o link direto HTTPS da imagem",
+)
+async def set_cover(
+    interaction: discord.Interaction,
+    imagem: discord.Attachment | None = None,
+    url: app_commands.Range[str, 1, 2000] | None = None,
+):
+    async with operation(interaction):
+        require_own_channel(interaction)
+        cover = await read_image_source(imagem, url, "cover")
+        guild, member = interaction.guild, interaction.user
+        save("UPDATE profiles SET cover=? WHERE guild=? AND member=?", cover, guild.id, member.id)
+        channel = await provision_profile(guild, member, profile(guild.id, member.id))
+        await respond(interaction, f"Capa atualizada no painel de {channel.mention}.")
 
 
 @group.command(name="publicar", description="Publica uma imagem com legenda no seu perfil")

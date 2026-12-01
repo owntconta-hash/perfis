@@ -8,6 +8,7 @@ Rede social para RPG de vida real. Cada conta do Discord pode ter um perfil por 
 | --- | --- |
 | `/perfis configurar` | Cria o cargo **PERFIS · Registrados** e as categorias de perfis e mensagens. Só a administração pode executar. |
 | `/perfis cadastrar` | Cria o canal com o nome informado em `usuario`. Use `foto` para anexar a imagem ou `foto_url` para colar um link direto HTTPS. Nome completo e bio são opcionais. |
+| `/capa` | Adiciona ou troca a faixa no topo do painel. No seu canal de perfil, preencha `imagem` com um anexo ou `url` com um link direto HTTPS. A capa não conta como publicação. |
 | `/perfis editar` | Edita @, nome, bio, avatar, capa, estilo do nome, link, tema claro ou escuro e moldura circular. `tirar_capa` e `limpar_bio` removem esses elementos. |
 | `/perfis publicar` | Publica uma imagem com legenda opcional. |
 | `/perfis destaque` | Usa o link ou ID de uma publicação sua para adicionar, renomear ou remover o destaque. Para criar um destaque independente, envie `titulo` e uma foto em `capa`, deixando `publicacao` em branco. Os quatro mais recentes ficam no botão ⭐ **Destaques**. |
@@ -96,4 +97,4 @@ O bot registra automaticamente seis emojis de aplicação a partir dos PNGs tran
 - `galeria.py` monta a página de fotos e define a posição dos destaques e das publicações.
 - `imagens.py` centraliza os caminhos dos ícones e do selo. Se houver um `selo-verificado.webp` ao lado de `bot.py`, ele é usado no perfil verificado. Sem esse arquivo, o código desenha um selo azul.
 
-As fotos dos membros entram via `/perfis publicar`. O avatar e a capa podem ser enviados via `/perfis editar`.
+As fotos dos membros entram via `/perfis publicar`. Use `/perfis editar` para trocar o avatar e `/capa` para trocar a faixa do painel.
